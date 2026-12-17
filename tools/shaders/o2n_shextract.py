@@ -161,7 +161,14 @@ except ImportError:
 
 
 def zstd_decompress(d):
-    return None if _zstd is None else _zstd.decompress(bytes(d))
+    if _zstd is not None:
+        return _zstd.decompress(bytes(d))
+    import shutil, subprocess
+    zbin = shutil.which("zstd") or "/usr/local/bin/zstd"
+    if not os.path.exists(zbin):
+        return None
+    r = subprocess.run([zbin, "-dc"], input=bytes(d), capture_output=True)
+    return r.stdout if r.returncode == 0 else None
 
 
 # --- control sections and keys ------------------------------------------------

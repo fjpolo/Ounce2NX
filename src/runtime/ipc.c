@@ -2451,6 +2451,25 @@ bool o2n_ipc_local(O2nIpcCall *c, void *msg, size_t cap, uint32_t *close_out, ui
             return aud_command(c, msg, cap);
         }
     }
+    if (c->parsed && !c->req.control && !c->req.tipc && !c->req.domain &&
+        o2n_strcmp(c->name, "hid") == 0 && c->req.cmd >= 3000) {
+        if (!write_plain_reply(msg, cap, 0, NULL, 0, NULL, 0)) {
+            return false;
+        }
+        O2N_INFO("ipc hid command %u: answered locally with 0x0", c->req.cmd);
+        c->local = true;
+        return true;
+    }
+    if (c->parsed && !c->req.control && !c->req.tipc && !c->req.domain &&
+        o2n_strcmp(c->name, "audren:u:4") == 0 && c->req.cmd >= 19) {
+        uint8_t out[16] = {0};
+        if (!write_plain_reply(msg, cap, 0, out, sizeof(out), NULL, 0)) {
+            return false;
+        }
+        O2N_INFO("ipc audren:u:4 command %u: answered locally with 0x0", c->req.cmd);
+        c->local = true;
+        return true;
+    }
     if (!c->parsed || c->req.control || c->req.tipc || !c->req.domain) {
         return false;
     }
